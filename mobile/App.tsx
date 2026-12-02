@@ -3,9 +3,12 @@
  * @format
  */
 
-import { useState } from 'react';
-import { StatusBar } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useEffect, useState } from 'react';
+import { Linking, Pressable, StatusBar, StyleSheet, Text } from 'react-native';
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import HomeScreen from './src/screens/HomeScreen';
 import ComposerScreen from './src/screens/ComposerScreen';
 import OpenLinkScreen from './src/screens/OpenLinkScreen';
@@ -13,6 +16,7 @@ import ConsentScreen from './src/screens/ConsentScreen';
 import ReactionCaptureScreen from './src/screens/ReactionCaptureScreen';
 import ReplayScreen from './src/screens/ReplayScreen';
 import { SentShare } from './src/api/shares';
+import { tokenFromLink } from './src/config';
 
 type Screen =
   | { name: 'home' }
@@ -22,9 +26,37 @@ type Screen =
   | { name: 'capture'; shareId: string; videoId: string; startSeconds: number }
   | { name: 'replay'; shareId: string };
 
+// iOS has no system back button, so every screen past Home gets a way out.
+function CloseButton({ onPress }: { onPress: () => void }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Back to home"
+      hitSlop={12}
+      onPress={onPress}
+      style={[styles.close, { top: insets.top + 8 }]}>
+      <Text style={styles.closeText}>✕</Text>
+    </Pressable>
+  );
+}
+
 function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
   const [sentShares, setSentShares] = useState<SentShare[]>([]);
+
+  // Tapping a share link in Messages opens the landing page, which hands
+  // off to alongside://s/<token> — route that straight to the consent screen.
+  useEffect(() => {
+    const open = (url: string | null) => {
+      if (!url || !url.startsWith('alongside://')) return;
+      const token = tokenFromLink(url);
+      if (token) setScreen({ name: 'consent', token });
+    };
+    Linking.getInitialURL().then(open).catch(() => {});
+    const sub = Linking.addEventListener('url', e => open(e.url));
+    return () => sub.remove();
+  }, []);
 
   return (
     <SafeAreaProvider>
@@ -75,8 +107,25 @@ function App() {
       {screen.name === 'replay' && (
         <ReplayScreen shareId={screen.shareId} />
       )}
+      {screen.name !== 'home' && (
+        <CloseButton onPress={() => setScreen({ name: 'home' })} />
+      )}
     </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  close: {
+    position: 'absolute',
+    left: 16,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#15181ccc',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  closeText: { color: '#edeef0', fontSize: 16, fontWeight: '700' },
+});
 
 export default App;

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { tokenFromLink } from '../config';
 
 export default function OpenLinkScreen({
   onToken,
@@ -10,7 +11,7 @@ export default function OpenLinkScreen({
   const [value, setValue] = useState('');
 
   const open = () => {
-    const token = value.trim().split('/').filter(Boolean).pop();
+    const token = tokenFromLink(value);
     if (token) onToken(token);
   };
 
@@ -19,12 +20,12 @@ export default function OpenLinkScreen({
       <View style={styles.content}>
         <Text style={styles.heading}>Open a link</Text>
         <Text style={styles.hint}>
-          Dev-only stand-in for tapping a real SMS/Universal Link — paste the
-          share link (or just its token) below.
+          Tapping a share link usually opens Alongside on its own. If it
+          didn't, paste the link (or just its code) here.
         </Text>
         <TextInput
           style={styles.input}
-          placeholder="https://alongside.app/s/AB12xy"
+          placeholder="https://…/s/AB12xy"
           placeholderTextColor="#5a6066"
           autoCapitalize="none"
           autoCorrect={false}

@@ -11,6 +11,7 @@ import {
   saveShare,
 } from "../lib/store";
 import { sendShareSms } from "../lib/sms";
+import { publicBaseUrl } from "../lib/baseUrl";
 
 export const sharesRouter = Router();
 
@@ -55,7 +56,7 @@ sharesRouter.post("/", async (req, res) => {
     createdAt: new Date().toISOString(),
   });
 
-  const shareLink = `${process.env.PUBLIC_BASE_URL ?? "https://alongside.app"}/s/${token}`;
+  const shareLink = `${publicBaseUrl()}/s/${token}`;
 
   if (recipient_phone) {
     try {

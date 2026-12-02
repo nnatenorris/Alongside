@@ -2,6 +2,7 @@ import express, { Router } from "express";
 import fs from "fs/promises";
 import path from "path";
 import { getReactionByShareId, getShareById, saveReaction } from "../lib/store";
+import { publicBaseUrl } from "../lib/baseUrl";
 
 export const reactionsRouter = Router({ mergeParams: true });
 
@@ -16,7 +17,7 @@ reactionsRouter.post("/init", async (req, res) => {
   if (!share) {
     return res.status(404).json({ error: "share not found" });
   }
-  const base = process.env.PUBLIC_BASE_URL ?? "http://localhost:4000";
+  const base = publicBaseUrl();
   res.json({
     upload_url: `${base}/shares/${id}/reaction/upload`,
     method: "PUT",
@@ -71,7 +72,7 @@ reactionsRouter.get("/", async (req, res) => {
   if (!reaction) {
     return res.json({ status: "pending" });
   }
-  const base = process.env.PUBLIC_BASE_URL ?? "http://localhost:4000";
+  const base = publicBaseUrl();
   res.json({
     status: "ready",
     video_id: share.videoId,

@@ -8,6 +8,7 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
+  Share,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { createShare, CreateShareResponse, SentShare } from '../api/shares';
@@ -97,6 +98,17 @@ export default function ComposerScreen({
               <Text style={styles.resultTitle}>{result.title}</Text>
               <Text style={styles.resultLink}>{result.share_link}</Text>
               <Pressable
+                style={styles.shareButton}
+                onPress={() =>
+                  Share.share({
+                    message: `${
+                      senderName || 'A friend'
+                    } sent you a clip on Alongside: ${result.share_link}`,
+                  }).catch(() => {})
+                }>
+                <Text style={styles.shareButtonText}>Share link…</Text>
+              </Pressable>
+              <Pressable
                 style={styles.doneButton}
                 onPress={() =>
                   onSent({
@@ -159,7 +171,18 @@ const styles = StyleSheet.create({
     borderColor: '#ffffff17',
   },
   resultTitle: { color: '#edeef0', fontWeight: '700', marginBottom: 4 },
-  resultLink: { color: '#4de8c7', fontFamily: 'monospace' },
+  resultLink: {
+    color: '#4de8c7',
+    fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+  },
+  shareButton: {
+    backgroundColor: '#4de8c7',
+    borderRadius: 10,
+    paddingVertical: 12,
+    alignItems: 'center',
+    marginTop: 16,
+  },
+  shareButtonText: { color: '#04211c', fontWeight: '700', fontSize: 14 },
   doneButton: {
     borderWidth: 1,
     borderColor: '#ffffff2a',
